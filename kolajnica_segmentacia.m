@@ -255,10 +255,16 @@ for i = 1:nSlices           % Cyklus pre všetky rezy z rozdelého mračna
                   (YS <= y_high);
         top_surfaces{i} = [YS(idx_top) ZS(idx_top)];
 
-        % 5. Identifikácia bočných stien (všetko striktne pod hĺbkou hlavy)
-        idx_below = ZS < (Z_line_theoretical - h_hlavy);
-        Y_side = YS(idx_below);
-        Z_side = ZS(idx_below);
+        % 5. Identifikácia bočných stien:
+        %    a) body pod hĺbkou hlavy
+        %    b) zaoblené hrany = body v Z-rozsahu hlavy, ale mimo plochej Y-zóny
+        idx_below   = ZS < (Z_line_theoretical - h_hlavy);
+        idx_rounded = (ZS >= (Z_line_theoretical - h_hlavy)) & ...
+                      (ZS <= (Z_line_theoretical + noise_tol)) & ...
+                      ((YS < y_low) | (YS > y_high));
+        idx_side = idx_below | idx_rounded;
+        Y_side = YS(idx_side);
+        Z_side = ZS(idx_side);
 
         % 6. Rozdelenie na ľavú a pravú stranu
         % Použijeme Y-ťažisko iba z čistých inlierov RANSACu, čo je najpresnejší stred
